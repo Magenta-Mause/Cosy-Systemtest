@@ -501,3 +501,20 @@ jobs:
           name: systemtest-report-traces-videos
           path: test-results/
           retention-days: 14
+
+  # GitHub disables scheduled workflows in a public repo after 60 days without a
+  # commit (state `disabled_inactivity`); that silently stopped the nightly on
+  # 2026-11-28 and fired CosySystemtestStale. Re-enabling the workflow through the
+  # API resets that counter, so the nightly does it to itself. Runs on the
+  # schedule only, and is independent of the suite so a red run still keeps it alive.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/systemtest.yml/enable"
