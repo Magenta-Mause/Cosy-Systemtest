@@ -514,7 +514,21 @@ jobs:
     permissions:
       actions: write
     steps:
+      # curl, not `gh api`: the endpoint answers 204 with an empty body, and the
+      # runner's gh failed on that with "unexpected end of JSON input" (2026-12-10),
+      # turning every green nightly into a "Run failed" mail. Success = any 2xx;
+      # otherwise print status and body so the real error is in the log.
       - name: Re-enable this workflow
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/systemtest.yml/enable"
+        run: |
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$GITHUB_API_URL/repos/${{ github.repository }}/actions/workflows/systemtest.yml/enable")
+          echo "enable -> HTTP $status"
+          if [ "${status:0:1}" != "2" ]; then
+            cat response.txt
+            exit 1
+          fi
