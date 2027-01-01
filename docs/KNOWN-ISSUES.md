@@ -543,3 +543,14 @@ is the cancelled process, and `ERR_CONNECTION_REFUSED` is the `Uninstall Cosy` s
 (23:34:09) tearing the stack down while Playwright was still winding down. With
 fail-fast detection the same wedge costs ~45 s per attempt, so the suite finishes
 inside its budget and still records a row per feature.
+
+## RCON cannot connect in Docker installs
+
+With RCON enabled, a console command fails with "RCON IO exception: Connection refused".
+The backend connects to `RCON_HOST`, which defaults to `127.0.0.1`. The Kubernetes
+manifests set it, the Docker compose file does not, so the backend container looks for
+the game server inside itself.
+
+`rcon.spec.ts` used to pass anyway: it left the settings page before "Enable RCON" was
+saved, so the command went through stdin instead. Saving now waits for the backend, and
+the spec stays red until the installer is fixed. It only runs with `SYSTEMTEST_HEAVY=1`.

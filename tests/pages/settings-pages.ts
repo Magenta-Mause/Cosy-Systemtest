@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { UI_ACTION_TIMEOUT_MS, UI_FLOW_TIMEOUT_MS } from '@helpers/constants';
+import { API_CONTEXT_PATH, UI_ACTION_TIMEOUT_MS, UI_FLOW_TIMEOUT_MS } from '@helpers/constants';
 
 /**
  * Server-settings page objects, one class per settings sub-route. All settings
@@ -20,8 +20,17 @@ import { UI_ACTION_TIMEOUT_MS, UI_FLOW_TIMEOUT_MS } from '@helpers/constants';
  * assert on the resulting state instead.
  */
 
-/** Click the shared "Confirm" save button and dismiss any warning dialog. */
+/**
+ * Click the shared "Confirm" save button, dismiss any warning dialog and wait until the
+ * backend has answered. Without the wait, a reload or navigation right after the click
+ * aborts the request and the change is silently lost.
+ */
 async function saveSettings(page: Page): Promise<void> {
+  const saved = page.waitForResponse(
+    (response) => ['PATCH', 'PUT', 'POST'].includes(response.request().method()) &&
+      new URL(response.url()).pathname.startsWith(`${API_CONTEXT_PATH}/game-server/`),
+    { timeout: UI_ACTION_TIMEOUT_MS },
+  );
   // TODO(testid): add data-testid="settings-confirm-btn" to SettingsActionButtons
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   // Some screens require an extra confirmation ("Save Anyway" for the public
@@ -31,6 +40,7 @@ async function saveSettings(page: Page): Promise<void> {
   if (await warning.isVisible().catch(() => false)) {
     await warning.click();
   }
+  expect((await saved).ok(), 'saving the settings').toBe(true);
 }
 
 export class GeneralSettingsPage {

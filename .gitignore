@@ -20,3 +20,6 @@ install.log
 
 # OS / editor noise
 .DS_Store
+
+# Throwaway stack from scripts/local-stack.sh (contains generated passwords)
+.local-stack/

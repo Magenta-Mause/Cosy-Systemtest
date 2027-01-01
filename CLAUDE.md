@@ -12,6 +12,7 @@ npm install          # Node >= 22
 npm test             # whole suite (chromium)
 npm run test:core    # @core specs (grep tag)
 npm run typecheck    # tsc --noEmit
+scripts/local-stack.sh up --backend-tag T --frontend-tag T  # throwaway local Cosy to test against
 npm run systemtest   # runner → results/summary.json + push metrics & trace (exits 0 even on red tests)
 npm run systemtest:nopush  # same, but write only — no OTLP push (what CI's suite step runs)
 npm run systemtest:push    # push an existing results/summary.json (metrics + trace); runs no tests
@@ -62,7 +63,8 @@ failed push of *either* exits **1** (see convention 8).
    its children with a loading label, so a name-based locator stops matching mid-action.
 4. **No raw API calls for assertions in specs.** `helpers/api.ts` (the `apiClient`
    fixture) is for setup/teardown only (login, create/delete/poll servers); features
-   are proven through the UI.
+   are proven through the UI. The one exception is `token-transport`, which is about
+   requests the UI never sends.
 5. **Timeouts are named constants** in `helpers/constants.ts` — never inline magic
    numbers. They are deliberately generous (fresh-runner install + cold image pull).
 6. **Suite selection is by Playwright tags**, not npm-script file lists. Tag every

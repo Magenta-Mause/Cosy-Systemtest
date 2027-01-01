@@ -249,3 +249,12 @@ export const MINECRAFT_ENV: Record<string, string> = {
   RCON_PORT: String(MINECRAFT_RCON_PORT),
   RCON_PASSWORD: MINECRAFT_RCON_PASSWORD,
 };
+
+/** HttpOnly cookie that holds the long-lived refresh token. */
+export const REFRESH_COOKIE_NAME = 'refreshToken';
+
+/** An endpoint that requires authentication and changes nothing. */
+export const USERS_API_PATH = `${API_CONTEXT_PATH}/user-entity`;
+
+/** How long a person holds a mouse button during a click. */
+export const HUMAN_CLICK_MS = 120;
