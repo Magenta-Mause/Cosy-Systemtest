@@ -157,8 +157,8 @@ export interface AccessGroup {
 
 export interface RconConfiguration {
   enabled: boolean;
-  port: number;
-  password: string;
+  port?: number;
+  password?: string;
 }
 
 /** A fully-usable second account created over the API for multi-user specs. */

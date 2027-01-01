@@ -43,6 +43,8 @@ export default defineConfig({
 
   use: {
     baseURL: resolveBaseURL(),
+    // Only for scripts/local-stack.sh --tls, whose certificate comes from a local CA.
+    ignoreHTTPSErrors: !!process.env.COSY_INSECURE_TLS,
     // Bound every ACTION (click/fill/press). Playwright's default is 0 = "wait as
     // long as the test allows", which turns a locator that matches nothing into a
     // silent hang consuming the entire test budget and reported only as a generic

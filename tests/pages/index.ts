@@ -15,3 +15,4 @@ export {
 } from './settings-pages';
 export { MetricsPage } from './metrics-page';
 export { PublicDashboardView } from './public-dashboard-view';
+export { UiTourPage } from './ui-tour-page';

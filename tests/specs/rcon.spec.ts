@@ -50,6 +50,8 @@ test.describe('@extended rcon', () => {
     const RESPONSE_RE = /players online|There are \d+/i;
 
     await test.step('Given: the Minecraft server is running (fixture) and RCON is enabled via the UI', async () => {
+      // The server is shared and "Enable RCON" is a toggle: start from "off", also on a retry.
+      await apiClient.setRconConfiguration(minecraftServer.uuid, { enabled: false });
       await rcon.navigate();
       await rcon.enableRcon(MINECRAFT_RCON_PORT, MINECRAFT_RCON_PASSWORD);
     });

@@ -49,6 +49,8 @@ roadmap.
 | `public-dashboard` | Configured public dashboard renders for a fresh **unauthenticated** viewer (`?view=public`) |
 | `settings-design` | General settings (server name) + server-card design persist across reload |
 | `event-stream-resilience` | After several servers are **deleted while their containers run**, a normal stop on a surviving server is still observed by the backend — the regression guard for the lost Docker event stream |
+| `ui-smoke` | Every page renders, and menus, dialogs and the calendar work, without an uncaught exception, `console.error` or HTTP 5xx; a screenshot of every page is attached |
+| `token-transport` | The API accepts the identity token only in the header (not in the URL), the live connection still works, and the refresh cookie is HttpOnly and `Secure` exactly with HTTPS |
 
 **About `event-stream-resilience`.** It is the one spec that provokes a failure instead of
 waiting to meet one. It brings a control server to RUNNING (proving the backend's Docker
@@ -109,6 +111,29 @@ npm test
 Without `INSTALL_LOG` set, every spec self-skips (uniform reason) so the suite stays
 listable and typecheckable on any machine.
 
+## Testing unreleased images locally
+
+`scripts/local-stack.sh` starts a throwaway Cosy on `127.0.0.1` from any image tags,
+including images you just built from a branch. It uses the config files and functions of
+a local `Cosy` checkout, so changes to the installer's Docker config are covered too. It
+needs Docker, but no root.
+
+```bash
+docker build -t ghcr.io/magenta-mause/cosy-backend:local-pr ../Cosy-Backend
+docker build -t ghcr.io/magenta-mause/cosy-frontend:local-pr ../Cosy-Frontend
+
+scripts/local-stack.sh up --backend-tag local-pr --frontend-tag local-pr
+source .local-stack/test-env
+npx playwright test --workers=1
+scripts/local-stack.sh down
+```
+
+- Run the same thing with the current release tags first if something fails, to see
+  whether the failure is new.
+- `--tls` serves `https://localhost` (ports 80 and 443) with a certificate from a local CA.
+- `webhooks` needs containers to reach the host. A host firewall such as ufw blocks that
+  by default, and the spec then times out.
+
 ## Environment variables
 
 | Variable | Purpose | Default |
@@ -124,6 +149,7 @@ listable and typecheckable on any machine.
 | `OTEL_INGEST_USER` | HTTP Basic user for the ingest | — (push skipped) |
 | `OTEL_INGEST_PASSWORD` | HTTP Basic password for the ingest | — (push skipped) |
 | `REPORTS_BASE_URL` | Host serving the [hosted HTML reports](#hosted-html-reports); the runner derives `summary.json` → `reportUrl` from it | `https://systemtest-reports.jannekeipert.de` |
+| `COSY_INSECURE_TLS` | Accept an untrusted certificate (set by `local-stack.sh --tls`) | — |
 | `CI` | Enables CI reporters (github/html/json) + retries | — |
 
 CI-only, read by the workflow's publish step rather than by the runner:
